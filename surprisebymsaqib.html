@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سالگرہ مبارک اقراء!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Lobster&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #e73370; /* Bright Pink */
+            --secondary-color: #f8b0c8; /* Light Pink */
+            --ribbon-color: #ffc107; /* Gold */
+            --background-start: #fce4ec;
+            --background-end: #f8bbd0;
+            --text-color: #333;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Nastaliq Urdu', serif;
+            background: linear-gradient(135deg, var(--background-start), var(--background-end));
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* --- لینڈنگ پیج --- */
+        .landing-container {
+            position: relative;
+            color: var(--text-color);
+            padding: 20px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.8rem, 10vw, 4rem);
+            color: var(--primary-color);
+            margin: 0;
+            animation: fadeInDown 2s ease-in-out;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .surprise-by {
+            font-family: 'Dancing Script', cursive;
+            position: absolute;
+            top: 20px;
+            left: 20px; /* سائیڈ پر کرنے کے لیے */
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 5px 15px;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* --- گفٹ باکس --- */
+        .gift-container {
+            margin-top: 40px;
+            animation: popIn 1s 1.5s ease-in-out forwards;
+            opacity: 0;
+        }
+
+        .gift-box {
+            position: relative;
+            cursor: pointer;
+            width: 150px;
+            height: 150px;
+        }
+
+        .gift-box-lid {
+            width: 160px;
+            height: 40px;
+            background: var(--primary-color);
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            border-radius: 5px;
+            transition: transform 0.5s ease-out;
+            transform-origin: bottom left;
+            z-index: 2;
+        }
+
+        .gift-box-base {
+            width: 150px;
+            height: 110px;
+            background: var(--secondary-color);
+            position: absolute;
+            top: 35px;
+            border-radius: 5px;
+            z-index: 1;
+        }
+        
+        /* گفٹ پر ربن کی سجاوٹ */
+        .gift-box::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 110px;
+            background: var(--ribbon-color);
+            top: 35px;
+            left: 60px;
+            z-index: 3;
+        }
+        .gift-box-lid::after {
+            content: '🎀';
+            font-size: 30px;
+            position: absolute;
+            top: -20px;
+            left: 55px;
+            color: var(--ribbon-color);
+            transform: rotate(-10deg);
+        }
+
+        .gift-box.open .gift-box-lid {
+             transform: translateY(-60px) rotate(-30deg);
+        }
+        
+        .click-me-text {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            font-family: 'Lobster', cursive;
+            color: var(--primary-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* --- اینیمیٹڈ سجاوٹ --- */
+        .decoration {
+            position: absolute;
+            bottom: -100px;
+            font-size: 1.5rem;
+            animation: floatUp 12s infinite linear;
+            opacity: 0;
+            z-index: -1;
+        }
+        .d1 { content: '❤️'; left: 10%; animation-duration: 15s; }
+        .d2 { content: '🌸'; left: 85%; animation-duration: 10s; animation-delay: 2s; }
+        .d3 { content: '🎂'; left: 50%; animation-duration: 18s; animation-delay: 4s; }
+        .d4 { content: '💖'; left: 25%; animation-duration: 9s; animation-delay: 6s; }
+        .d5 { content: '🎉'; left: 70%; animation-duration: 13s; animation-delay: 8s; }
+        .d6 { content: '🎈'; left: 90%; animation-duration: 11s; animation-delay: 1s; }
+        .d7 { content: '✨'; left: 5%; animation-duration: 16s; animation-delay: 3s; }
+
+        /* --- گفٹ کھلنے پر نظر آنے والا مواد --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+            z-index: 1000;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: #fff; padding: 20px; border-radius: 15px;
+            width: 90%; max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s;
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .close-btn {
+            position: absolute; top: 10px; left: 15px;
+            font-size: 1.8rem; cursor: pointer; color: #555;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+        .page h2 { color: var(--primary-color); font-family: 'Lobster', cursive; }
+        .page p { font-size: 1.1rem; line-height: 1.8; white-space: pre-wrap; } /* To preserve line breaks */
+        
+        #page2 img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        #page3 h2 {
+            font-size: 2.5rem;
+            margin-top: 30px;
+        }
+
+        .navigation-btns {
+            margin-top: 20px;
+            display: flex; justify-content: space-between;
+        }
+        .nav-btn {
+            background: var(--primary-color); color: #fff;
+            border: none; padding: 10px 20px; border-radius: 20px;
+            cursor: pointer; font-family: 'Noto Nastaliq Urdu', serif;
+            font-size: 1rem;
+        }
+        .nav-btn:disabled { background: #ccc; }
+
+        /* --- اینیمیشنز --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+             from { opacity: 0; transform: scale(0.5); }
+             to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes floatUp {
+            from { bottom: -100px; opacity: 0; }
+            25% { opacity: 0.9; }
+            75% { opacity: 0.9; }
+            to { bottom: 100vh; opacity: 0; transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- لینڈنگ پیج -->
+    <div class="landing-container" id="landingPage">
+        <div class="surprise-by">Surprise by M.Saqib</div>
+        <h1>Happy Birthday<br>Iqra Tariq</h1>
+
+        <div class="gift-container" id="openGiftBtn">
+            <div class="gift-box">
+                <div class="gift-box-lid"></div>
+                <div class="gift-box-base"></div>
+            </div>
+            <div class="click-me-text">Click Me</div>
+        </div>
+
+        <!-- اینیمیٹڈ آئٹمز -->
+        <div class="decoration d1">❤️</div><div class="decoration d2">🌸</div>
+        <div class="decoration d3">🎂</div><div class="decoration d4">💖</div>
+        <div class="decoration d5">🎉</div><div class="decoration d6">🎈</div>
+        <div class="decoration d7">✨</div>
+    </div>
+
+    <!-- گفٹ کا مواد (پاپ اپ) -->
+    <div class="modal-overlay" id="giftModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeBtn">&times;</span>
+            
+            <div class="page active" id="page1">
+                <p>🎀 Happy Birthday, My Dear Friend 🎀
+💖 May every moment of your life be filled with joy and peace.
+🙏 May God bless you with health, long life, and the sweetest answers to your prayers.
+🎉 Wishing you the happiest birthday ever! 🎉</p>
+            </div>
+            
+            <div class="page" id="page2">
+                <h2>A Special Picture for You</h2>
+                <!-- آپ کا دیا ہوا تصویر کا لنک یہاں لگا دیا گیا ہے -->
+                <img src="https://i.ibb.co/hFWP7Lky/Serene-Night-with-Turquoise-Embroidery-1.png" alt="A special picture for birthday">
+            </div>
+            
+            <div class="page" id="page3">
+                 <h2 style="font-family: 'Lobster', cursive;">The End<br>Made with Love</h2>
+            </div>
+            
+            <div class="navigation-btns">
+                <button class="nav-btn" id="nextBtn">اگلا</button>
+                <button class="nav-btn" id="prevBtn" disabled>پچھلا</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const openGiftBtn = document.getElementById('openGiftBtn');
+        const giftBox = document.querySelector('.gift-box');
+        const giftModal = document.getElementById('giftModal');
+        const closeBtn = document.getElementById('closeBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pages = document.querySelectorAll('.page');
+        
+        let currentPage = 0;
+
+        function showPage(pageIndex) {
+            pages.forEach((page, index) => {
+                page.classList.toggle('active', index === pageIndex);
+            });
+            prevBtn.disabled = pageIndex === 0;
+            nextBtn.disabled = pageIndex === pages.length - 1;
+        }
+
+        openGiftBtn.addEventListener('click', () => {
+            giftBox.classList.add('open');
+            setTimeout(() => {
+                giftModal.classList.add('show');
+            }, 600); 
+        });
+
+        closeBtn.addEventListener('click', () => {
+            giftModal.classList.remove('show');
+            giftBox.classList.remove('open');
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < pages.length - 1) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+
+        showPage(currentPage);
+    </script>
+</body>
+</html>
